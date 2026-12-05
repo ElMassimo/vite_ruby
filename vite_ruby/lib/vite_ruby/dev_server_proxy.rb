@@ -4,7 +4,7 @@ require "rack/proxy"
 
 # Public: Allows to relay asset requests to the Vite development server.
 class ViteRuby::DevServerProxy < Rack::Proxy
-  HOST_WITH_PORT_REGEX = %r{\A(?:https?://[^/?#]+|[^/?#]+:\d+)/}i
+  HOST_WITH_PORT_REGEX = %r{\A(?:[a-z][a-z0-9+\-.]*://[^/?#]+|[^/?#]+:\d+)/}i
   VITE_DEPENDENCY_PREFIX = "/@"
 
   def initialize(app = nil, options = {})
