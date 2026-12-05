@@ -4,7 +4,7 @@ require "rack/proxy"
 
 # Public: Allows to relay asset requests to the Vite development server.
 class ViteRuby::DevServerProxy < Rack::Proxy
-  HOST_WITH_PORT_REGEX = %r{^(.+?)(:\d+)/}
+  HOST_WITH_PORT_REGEX = %r{\A(?:[a-z][a-z0-9+\-.]*://[^/?#]+|[^/?#]+:\d+)/}i
   VITE_DEPENDENCY_PREFIX = "/@"
 
   def initialize(app = nil, options = {})
@@ -36,7 +36,7 @@ private
 
   def normalize_uri(uri)
     uri
-      .sub(HOST_WITH_PORT_REGEX, "/") # Hanami adds the host and port.
+      .sub(HOST_WITH_PORT_REGEX, "/") # Strip scheme/host/port from absolute-form URIs (e.g. RFC 7230, Hanami).
       .sub(".ts.js", ".ts") # Hanami's javascript helper always adds the extension.
       .sub(/\.(sass|scss|styl|stylus|less|pcss|postcss)\.css$/, '.\1') # Rails' stylesheet_link_tag always adds the extension.
   end
