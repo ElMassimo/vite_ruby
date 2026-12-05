@@ -40,6 +40,30 @@ class DevServerProxyTest < ViteRuby::Test
     assert_forwarded to: "/vite-production/application.js"
   end
 
+  def test_absolute_form_request_uri_without_port
+    get_with_dev_server_running "/vite-production/@vite/client", {}, {
+      "REQUEST_URI" => "https://our.frontend.dev/vite-production/@vite/client?t=123",
+    }
+
+    assert_forwarded to: "/vite-production/@vite/client?t=123"
+  end
+
+  def test_absolute_form_request_uri_with_port
+    get_with_dev_server_running "/vite-production/application.js", {}, {
+      "REQUEST_URI" => "http://localhost:3000/vite-production/application.js",
+    }
+
+    assert_forwarded to: "/vite-production/application.js"
+  end
+
+  def test_origin_form_request_uri_with_colon_and_digits_in_path_or_query
+    get_with_dev_server_running "/vite-production/app:3000/entry.js?ref=http://example.com:8080/foo", {}, {
+      "REQUEST_URI" => "/vite-production/app:3000/entry.js?ref=http://example.com:8080/foo",
+    }
+
+    assert_forwarded to: "/vite-production/app:3000/entry.js?ref=http://example.com:8080/foo"
+  end
+
   def test_forwards_to_configured_backend
     get_with_dev_server_running "/vite-production/application.js"
 
