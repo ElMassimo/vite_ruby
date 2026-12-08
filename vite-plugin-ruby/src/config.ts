@@ -1,7 +1,7 @@
 import { join, relative, resolve } from 'path'
 import { globSync } from 'tinyglobby'
 
-import { version as viteVersion } from 'vite'
+import { normalizePath, version as viteVersion } from 'vite'
 import type { UserConfig, ServerOptions } from 'vite'
 import { APP_ENV, ALL_ENVS_KEY, ENTRYPOINT_TYPES_REGEX } from './constants'
 import { booleanOption, isObject, loadJsonConfig, configOptionFromEnv, slash } from './utils'
@@ -46,7 +46,7 @@ export function resolveEntrypointFiles (projectRoot: string, sourceCodeDir: stri
     if (name.startsWith('..'))
       name = relative(projectRoot, filename)
 
-    return [name, filename]
+    return [normalizePath(name), filename]
   })
 }
 

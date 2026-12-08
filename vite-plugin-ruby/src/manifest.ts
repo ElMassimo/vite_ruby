@@ -2,6 +2,7 @@ import path from 'path'
 import { promises as fsp } from 'fs'
 import { createDebug } from 'obug'
 
+import { normalizePath } from 'vite'
 import type { Plugin, ResolvedConfig } from 'vite'
 
 import type { OutputBundle, PluginContext } from 'rollup'
@@ -32,7 +33,10 @@ export function assetsManifestPlugin (): Plugin {
       const content = await fsp.readFile(absoluteFilename)
       const ref = ctx.emitFile({ name: path.basename(filename), type: 'asset', source: content })
       const hashedFilename = ctx.getFileName(ref)
-      manifest.set(path.relative(config.root, absoluteFilename), { file: hashedFilename, src: filename })
+      manifest.set(normalizePath(path.relative(config.root, absoluteFilename)), {
+        file: normalizePath(hashedFilename),
+        src: normalizePath(filename),
+      })
     }
   }
 
@@ -47,7 +51,7 @@ export function assetsManifestPlugin (): Plugin {
     async generateBundle (_options, bundle) {
       if (!config.build.manifest) return
 
-      const manifestDir = typeof config.build.manifest === 'string' ? path.dirname(config.build.manifest) : '.vite'
+      const manifestDir = typeof config.build.manifest === 'string' ? normalizePath(path.dirname(config.build.manifest)) : '.vite'
       const fileName = `${manifestDir}/manifest-assets.json`
 
       const manifest: AssetsManifest = new Map()
